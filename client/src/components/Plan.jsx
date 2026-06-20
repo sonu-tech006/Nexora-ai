@@ -1,25 +1,43 @@
-import React, { useState } from "react";
-import { useUser, SignInButton, PricingTable } from "@clerk/clerk-react";
-import { X, CreditCard, ShieldCheck } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { useUser, SignInButton, useAuth } from "@clerk/clerk-react";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const Plan = () => {
   const { user } = useUser();
+  const { getToken } = useAuth();
   const [activePlan, setActivePlan] = useState("Free");
-  const [showBilling, setShowBilling] = useState(false);
-  const [billingPlan, setBillingPlan] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubscribe = (plan) => {
-    if (plan === "Free") {
-      setActivePlan("Free");
+  useEffect(() => {
+    if (user?.publicMetadata?.plan === "premium") {
+      setActivePlan("Pro");
     } else {
-      setBillingPlan(plan);
-      setShowBilling(true);
+      setActivePlan("Free");
     }
-  };
+  }, [user]);
 
-  const confirmSubscription = () => {
-    setActivePlan(billingPlan);
-    setShowBilling(false);
+  const handleSubscribe = async (plan) => {
+    setLoading(true);
+    const targetPlan = plan === "Pro" ? "premium" : "free";
+    try {
+      const { data } = await axios.post(
+        `${import.meta.env.VITE_BACKEND_URL}/api/user/update-plan`,
+        { plan: targetPlan },
+        { headers: { Authorization: `Bearer ${await getToken()}` } }
+      );
+      if (data.success) {
+        toast.success(`Successfully switched to ${plan === "Pro" ? "Premium" : "Free"} plan!`);
+        setActivePlan(plan);
+        window.location.reload();
+      } else {
+        toast.error(data.message || "Failed to switch plan.");
+      }
+    } catch (error) {
+      toast.error(error.message || "Failed to switch plan.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -59,8 +77,8 @@ const Plan = () => {
             </div>
           ) : activePlan !== "Free" && (
             <div className="mt-auto">
-               <button onClick={() => handleSubscribe("Free")} className="w-full py-3 rounded-lg bg-gray-800 text-white hover:bg-gray-900 transition cursor-pointer font-medium text-sm">
-                 Switch to this plan
+               <button onClick={() => handleSubscribe("Free")} disabled={loading} className="w-full py-3 rounded-lg bg-gray-800 text-white hover:bg-gray-900 transition cursor-pointer font-medium text-sm disabled:opacity-50">
+                 {loading ? "Switching..." : "Switch to Free plan"}
                </button>
             </div>
           )}
@@ -95,62 +113,13 @@ const Plan = () => {
             </div>
           ) : activePlan !== "Pro" && (
             <div className="mt-auto">
-               <button onClick={() => handleSubscribe("Pro")} className="w-full py-3 rounded-lg bg-gray-800 text-white hover:bg-gray-900 transition cursor-pointer font-medium text-sm">
-                 Switch to this plan
+               <button onClick={() => handleSubscribe("Pro")} disabled={loading} className="w-full py-3 rounded-lg bg-gray-800 text-white hover:bg-gray-900 transition cursor-pointer font-medium text-sm disabled:opacity-50">
+                 {loading ? "Switching..." : "Switch to Premium plan"}
                </button>
             </div>
           )}
         </div>
       </div>
-
-      {/* Inline Billing Section (Pushes Footer down naturally) */}
-      {showBilling && (
-        <div className="mt-16 w-full animate-in slide-in-from-top-4 fade-in duration-500">
-          <div className="bg-white border border-gray-200 rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl mx-auto flex flex-col relative">
-            <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-gray-50">
-              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <CreditCard className="text-primary w-6 h-6"/> Complete Subscription
-              </h2>
-              <button 
-                onClick={() => setShowBilling(false)} 
-                className="text-gray-500 hover:bg-gray-200 p-2 rounded-full transition cursor-pointer flex-shrink-0"
-                aria-label="Close billing"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            
-            <div className="p-8 w-full">
-              <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-5 mb-8 flex justify-between items-center">
-                <div>
-                  <p className="text-sm font-semibold text-blue-900 mb-1">Selected Plan: {billingPlan}</p>
-                  <p className="text-xs text-blue-700">Please finalize your subscription securely via Stripe.</p>
-                </div>
-                <div className="hidden sm:block">
-                  <span className="bg-blue-200 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Step 2 of 2</span>
-                </div>
-              </div>
-
-              {/* Authentic Clerk PricingTable integration */}
-              <div className="w-full flex justify-center mb-8 bg-gray-50 rounded-xl p-4 border border-gray-100">
-                <PricingTable />
-              </div>
-
-              {/* Developer Mock Tool */}
-              <div className="mt-8 pt-6 border-t border-gray-100 max-w-md mx-auto">
-                <p className="text-center text-xs font-semibold text-gray-500 mb-3 uppercase tracking-wider">Virtual Testing</p>
-                <button 
-                  onClick={confirmSubscription} 
-                  className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-lg active:scale-95"
-                >
-                  <ShieldCheck className="w-5 h-5" />
-                  Simulate Instance Activation
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

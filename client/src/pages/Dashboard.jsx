@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Gem, Sparkles } from "lucide-react";
-import { Protect, useAuth } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import CreationItem from "../components/CreationItem";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -13,6 +13,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   const { getToken } = useAuth();
+  const { user } = useUser();
 
   const getDashboardData = async () => {
     try {
@@ -56,9 +57,7 @@ const Dashboard = () => {
           <div className="text-slate-600">
             <p className="text-sm">Active Plan</p>
             <h2 className="text-xl font-semibold">
-              <Protect plan="premium" fallback="Free">
-                Premium
-              </Protect>
+              {user?.publicMetadata?.plan === "premium" ? "Premium" : "Free"}
             </h2>
           </div>
 

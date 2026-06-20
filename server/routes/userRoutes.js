@@ -4,6 +4,7 @@ import {
   getPublishedCreations,
   getUserCreations,
   toggleLikeCreation,
+  updatePlan,
 } from "../controllers/userController.js";
 
 const userRouter = express.Router();
@@ -11,5 +12,6 @@ const userRouter = express.Router();
 userRouter.get("/get-user-creations", auth, getUserCreations);
 userRouter.get("/get-published-creations", auth, getPublishedCreations);
 userRouter.post("/toggle-like-creation", auth, toggleLikeCreation);
+userRouter.post("/update-plan", auth, updatePlan);
 
 export default userRouter;

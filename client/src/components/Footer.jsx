@@ -9,7 +9,7 @@ const Footer = () => {
           <div className="md:max-w-96">
             <img className="h-9 transition-all duration-300 ease-in-out group-hover:brightness-0 group-hover:invert" src={assets.logo} alt="logo" />
             <p className="mt-6 text-sm text-gray-700 group-hover:text-gray-300 transition-colors duration-300 ease-in-out">
-              Experience the power of AI with QuickAi. <br /> Transform your
+              Experience the power of AI with Nexora.ai. <br /> Transform your
               content creation with our suite of premium AI tools. Write articles,
               generate images, and enhance your workflow.
             </p>

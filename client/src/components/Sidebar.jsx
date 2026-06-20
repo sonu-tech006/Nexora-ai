@@ -80,10 +80,7 @@ const Sidebar = ({ sidebar, setSidebar }) => {
           <div>
             <h1 className="text-sm font-medium">{user.fullName}</h1>
             <p className="text-xs text-gray-500">
-              <Protect plan="premium" fallback="Free">
-                Premium
-              </Protect>{" "}
-              Plan
+              {user?.publicMetadata?.plan === "premium" ? "Premium" : "Free"} Plan
             </p>
           </div>
         </div>

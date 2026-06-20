@@ -1,4 +1,5 @@
 import sql from "../configs/db.js";
+import { clerkClient } from "@clerk/express";
 
 export const getUserCreations = async (req, res) => {
   try {
@@ -53,6 +54,27 @@ export const toggleLikeCreation = async (req, res) => {
     await sql`UPDATE creations SET likes = ${formattedArray}::text[] WHERE id = ${id}`;
 
     res.json({ success: true, message });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+
+export const updatePlan = async (req, res) => {
+  try {
+    const { userId } = req.auth();
+    const { plan } = req.body;
+
+    if (!userId) {
+      return res.json({ success: false, message: "Unauthorized" });
+    }
+
+    await clerkClient.users.updateUserMetadata(userId, {
+      publicMetadata: {
+        plan: plan || "free",
+      },
+    });
+
+    res.json({ success: true, message: `Plan updated to ${plan}` });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
