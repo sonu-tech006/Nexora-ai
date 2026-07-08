@@ -18,3 +18,11 @@ client/dist/
 .DS_Store
 *.pem
 Thumbs.db
+
+# Environment
+.env
+.env.*
+client/.env
+server/.env
+client/.env.local
+server/.env.local
